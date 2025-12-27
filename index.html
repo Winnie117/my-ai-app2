@@ -1,0 +1,428 @@
+<!-- Chosen Palette: Warm Neutrals with Soft Tech Blue Accents -->
+<!-- Application Structure Plan: Dashboard layout. 
+    1. Hero Section: Introduction. 
+    2. The Process: 4-Step Guide (Idea -> AI Generation -> Testing -> Packaging). 
+    3. NEW SECTION: Web Publishing (Netlify/GitHub). 
+    4. Packaging Tutorial: APK guide. 
+    5. Prompting: Tips.
+    Rationale: Added the "Publishing" section to answer the user's specific request about sharing. -->
+<!-- Visualization & Content Choices: 
+    1. Efficiency Chart (Bar): Updated to show Deployment speed.
+    2. Publishing Options (Comparison Cards): Netlify vs GitHub.
+    3. Process Map (Interactive Grid): Step-by-step logic. -->
+<!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI 零基础开发与发布指南 v2.0</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Noto Sans SC', sans-serif; background-color: #f5f5f4; color: #1c1917; }
+        .chart-container { 
+            position: relative; 
+            width: 100%; 
+            max-width: 600px; 
+            margin-left: auto; 
+            margin-right: auto; 
+            height: 300px; 
+            max-height: 400px; 
+        } 
+        @media (min-width: 768px) { .chart-container { height: 350px; } }
+        .card-hover:hover { transform: translateY(-2px); box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05); }
+        .active-nav { border-bottom: 2px solid #3b82f6; color: #1d4ed8; font-weight: 600; }
+        .hidden-content { display: none; }
+        .fade-in { animation: fadeIn 0.5s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        /* Custom scrollbar for code blocks */
+        .code-scroll::-webkit-scrollbar { width: 8px; height: 8px; }
+        .code-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        .code-scroll::-webkit-scrollbar-track { background: #f1f5f9; }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen">
+
+    <!-- Navigation -->
+    <nav class="bg-white shadow-sm sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto px-4">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center gap-2 cursor-pointer" onclick="navTo('home')">
+                    <span class="text-2xl">🚀</span>
+                    <span class="font-bold text-xl tracking-tight text-stone-800">AI 开发+发布向导</span>
+                </div>
+                <!-- Desktop Nav -->
+                <div class="hidden md:flex space-x-6">
+                    <button onclick="navTo('home')" id="nav-home" class="nav-btn active-nav px-3 py-2 transition-colors">总览</button>
+                    <button onclick="navTo('process')" id="nav-process" class="nav-btn text-stone-600 hover:text-stone-900 px-3 py-2 transition-colors">开发流程</button>
+                    <button onclick="navTo('publishing')" id="nav-publishing" class="nav-btn text-stone-600 hover:text-stone-900 px-3 py-2 transition-colors font-semibold text-blue-600">发布网页</button>
+                    <button onclick="navTo('packaging')" id="nav-packaging" class="nav-btn text-stone-600 hover:text-stone-900 px-3 py-2 transition-colors">打包安卓</button>
+                    <button onclick="navTo('prompting')" id="nav-prompting" class="nav-btn text-stone-600 hover:text-stone-900 px-3 py-2 transition-colors">提示词</button>
+                </div>
+                <!-- Mobile Menu Button -->
+                <div class="md:hidden flex items-center">
+                    <button id="mobile-menu-btn" class="text-stone-600 hover:text-stone-900 focus:outline-none">
+                        <span class="text-2xl">☰</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-t border-gray-100 shadow-lg absolute w-full z-50">
+            <button onclick="navTo('home')" class="block w-full text-left px-4 py-3 text-stone-600 hover:bg-stone-50 border-b border-gray-50">总览</button>
+            <button onclick="navTo('process')" class="block w-full text-left px-4 py-3 text-stone-600 hover:bg-stone-50 border-b border-gray-50">开发流程</button>
+            <button onclick="navTo('publishing')" class="block w-full text-left px-4 py-3 text-blue-600 font-semibold hover:bg-stone-50 border-b border-gray-50">发布网页 (新)</button>
+            <button onclick="navTo('packaging')" class="block w-full text-left px-4 py-3 text-stone-600 hover:bg-stone-50 border-b border-gray-50">打包安卓</button>
+            <button onclick="navTo('prompting')" class="block w-full text-left px-4 py-3 text-stone-600 hover:bg-stone-50">提示词</button>
+        </div>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main class="flex-grow max-w-6xl mx-auto px-4 py-8 w-full">
+
+        <!-- SECTION: HOME / DASHBOARD -->
+        <section id="view-home" class="fade-in space-y-8">
+            <div class="text-center space-y-4 mb-12 bg-gradient-to-b from-white to-stone-50 p-8 rounded-2xl border border-stone-100">
+                <div class="inline-block bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-xs font-bold mb-2">v2.0 更新版</div>
+                <h1 class="text-4xl md:text-5xl font-bold text-stone-800">小白的 AI 开发之路</h1>
+                <p class="text-lg text-stone-600 max-w-2xl mx-auto">
+                    无需任何代码基础。利用 AI 生成代码，一键发布成网页分享给网友，或者打包成安卓 App。
+                </p>
+                <div class="flex flex-col sm:flex-row justify-center gap-4 mt-6">
+                    <button onclick="navTo('publishing')" class="bg-stone-800 hover:bg-black text-white font-medium py-3 px-8 rounded-full transition shadow-lg flex items-center justify-center gap-2">
+                        <span>🌐</span> 我要发布网页
+                    </button>
+                    <button onclick="navTo('packaging')" class="bg-white hover:bg-stone-50 text-stone-800 border border-stone-300 font-medium py-3 px-8 rounded-full transition shadow-sm flex items-center justify-center gap-2">
+                        <span>🤖</span> 我要打包 App
+                    </button>
+                </div>
+            </div>
+
+            <!-- Stats & Concepts -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mt-8">
+                <!-- Chart 1: Workflow Time -->
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-stone-100">
+                    <h3 class="font-bold text-lg text-stone-800 mb-4">从想法到上线：时间分配</h3>
+                    <p class="text-sm text-stone-500 mb-4">使用 Netlify 等工具，发布只需要几秒钟。</p>
+                    <div class="chart-container">
+                        <canvas id="efficiencyChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Info Cards -->
+                <div class="grid grid-cols-1 gap-4">
+                    <div class="bg-blue-50 p-6 rounded-xl border border-blue-100 flex items-start gap-4">
+                        <div class="text-3xl">📝</div>
+                        <div>
+                            <h3 class="font-bold text-blue-900">1. 生成 (HTML)</h3>
+                            <p class="text-sm text-blue-700 mt-1">就像这个文件一样，AI 给你一个单文件，包含了所有功能。</p>
+                        </div>
+                    </div>
+                    <div class="bg-green-50 p-6 rounded-xl border border-green-100 flex items-start gap-4">
+                        <div class="text-3xl">🌐</div>
+                        <div>
+                            <h3 class="font-bold text-green-900">2. 发布 (Web)</h3>
+                            <p class="text-sm text-green-700 mt-1">拖拽上传，即刻获得 URL，无需服务器费用，分享最方便。</p>
+                        </div>
+                    </div>
+                    <div class="bg-purple-50 p-6 rounded-xl border border-purple-100 flex items-start gap-4">
+                        <div class="text-3xl">📱</div>
+                        <div>
+                            <h3 class="font-bold text-purple-900">3. 打包 (APK)</h3>
+                            <p class="text-sm text-purple-700 mt-1">给网页套个壳，变成真正的安卓软件。</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION: PROCESS (Development) -->
+        <section id="view-process" class="hidden-content fade-in">
+            <div class="mb-8">
+                <h2 class="text-3xl font-bold text-stone-800 mb-2">第一步：制作内容</h2>
+                <p class="text-stone-600">这是基础。你需要先利用 AI 得到一个像当前页面一样的 HTML 文件。</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+                <div onclick="updateProcess(0)" class="process-card cursor-pointer bg-blue-50 border-2 border-blue-500 p-4 rounded-lg text-center hover:bg-blue-100 transition">
+                    <div class="font-bold text-blue-800">1. 对话生成</div>
+                </div>
+                <div onclick="updateProcess(1)" class="process-card cursor-pointer bg-white border border-stone-200 p-4 rounded-lg text-center hover:bg-stone-50 transition">
+                    <div class="font-bold text-stone-700">2. 本地保存</div>
+                </div>
+                <div onclick="updateProcess(2)" class="process-card cursor-pointer bg-white border border-stone-200 p-4 rounded-lg text-center hover:bg-stone-50 transition">
+                    <div class="font-bold text-stone-700">3. 浏览器测试</div>
+                </div>
+            </div>
+
+            <div class="bg-white p-8 rounded-xl shadow-md border border-stone-100 min-h-[250px]" id="process-detail">
+                <!-- JS Injected Content -->
+            </div>
+        </section>
+
+        <!-- SECTION: PUBLISHING (NEW!) -->
+        <section id="view-publishing" class="hidden-content fade-in">
+            <div class="mb-8">
+                <span class="bg-green-100 text-green-700 px-3 py-1 rounded-full text-xs font-bold">最推荐分享方式</span>
+                <h2 class="text-3xl font-bold text-stone-800 mt-2 mb-2">如何生成在线链接？</h2>
+                <p class="text-stone-600">你的朋友没有 AI 账号？没关系。只要你有这个 HTML 文件，就可以免费把它发布到互联网上。</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <!-- Method 1: Netlify -->
+                <div class="bg-white rounded-xl shadow-lg border border-stone-100 overflow-hidden flex flex-col">
+                    <div class="bg-gradient-to-r from-teal-500 to-cyan-600 p-4 text-white">
+                        <h3 class="font-bold text-xl">方案 A: Netlify Drop (傻瓜式)</h3>
+                        <p class="text-sm opacity-90">无需代码命令，拖拽即用</p>
+                    </div>
+                    <div class="p-6 flex-grow space-y-4">
+                        <div class="flex items-start gap-3">
+                            <span class="bg-stone-100 px-2 py-1 rounded font-mono text-sm font-bold">Step 1</span>
+                            <p class="text-sm text-stone-600">在电脑桌面新建一个文件夹（例如命名为 <code>ai-app</code>）。</p>
+                        </div>
+                        <div class="flex items-start gap-3">
+                            <span class="bg-stone-100 px-2 py-1 rounded font-mono text-sm font-bold">Step 2</span>
+                            <p class="text-sm text-stone-600">把你的 HTML 文件放入文件夹，并**必须**重命名为 <code class="bg-yellow-100 px-1 text-red-600 font-bold">index.html</code>。</p>
+                        </div>
+                        <div class="flex items-start gap-3">
+                            <span class="bg-stone-100 px-2 py-1 rounded font-mono text-sm font-bold">Step 3</span>
+                            <p class="text-sm text-stone-600">访问 <strong>app.netlify.com/drop</strong> (由于网络原因可能需要注册)。</p>
+                        </div>
+                        <div class="flex items-start gap-3">
+                            <span class="bg-stone-100 px-2 py-1 rounded font-mono text-sm font-bold">Step 4</span>
+                            <p class="text-sm text-stone-600">把你的文件夹直接拖进网页里的虚线框。等待几秒，链接生成！</p>
+                        </div>
+                        <div class="mt-4 bg-teal-50 p-3 rounded text-teal-800 text-xs">
+                            <strong>优点：</strong> 极快，自动 HTTPS 安全连接，完全免费。<br>
+                            <strong>注意：</strong> 文件名必须是 index.html 才能直接访问。
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Method 2: GitHub Pages -->
+                <div class="bg-white rounded-xl shadow-lg border border-stone-100 overflow-hidden flex flex-col">
+                    <div class="bg-stone-800 p-4 text-white">
+                        <h3 class="font-bold text-xl">方案 B: GitHub Pages (进阶)</h3>
+                        <p class="text-sm opacity-90">稳定，且更有“极客”范儿</p>
+                    </div>
+                    <div class="p-6 flex-grow space-y-4">
+                        <div class="flex items-start gap-3">
+                            <span class="bg-stone-100 px-2 py-1 rounded font-mono text-sm font-bold">Step 1</span>
+                            <p class="text-sm text-stone-600">注册 GitHub 账号并新建一个 Repository (仓库)，设为 Public。</p>
+                        </div>
+                        <div class="flex items-start gap-3">
+                            <span class="bg-stone-100 px-2 py-1 rounded font-mono text-sm font-bold">Step 2</span>
+                            <p class="text-sm text-stone-600">点击 "Add file" -> "Upload files"，上传你的 <code class="bg-yellow-100 px-1 font-bold">index.html</code>。</p>
+                        </div>
+                        <div class="flex items-start gap-3">
+                            <span class="bg-stone-100 px-2 py-1 rounded font-mono text-sm font-bold">Step 3</span>
+                            <p class="text-sm text-stone-600">进入仓库的 "Settings" -> 侧边栏 "Pages"。</p>
+                        </div>
+                        <div class="flex items-start gap-3">
+                            <span class="bg-stone-100 px-2 py-1 rounded font-mono text-sm font-bold">Step 4</span>
+                            <p class="text-sm text-stone-600">在 "Branch" 处选择 main/master，点击 Save。等待几分钟刷新，链接就会出现。</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-8 text-center">
+                <p class="text-stone-500 text-sm">当然，最简单的“私下分享”方式是：<br>直接把 HTML 文件通过微信/邮件发给对方，让他们用浏览器打开（不需要联网也能看）。</p>
+            </div>
+        </section>
+
+        <!-- SECTION: PACKAGING (APK) -->
+        <section id="view-packaging" class="hidden-content fade-in">
+            <div class="mb-8">
+                <h2 class="text-3xl font-bold text-stone-800 mb-2">如何变成安卓 App？</h2>
+                <p class="text-stone-600">如果你希望它以图标的形式出现在手机桌面上。</p>
+            </div>
+
+            <div class="space-y-6">
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-stone-100 flex flex-col md:flex-row gap-6">
+                    <div class="flex-shrink-0 flex items-center justify-center w-16 h-16 bg-orange-100 text-orange-600 rounded-full text-2xl font-bold">A</div>
+                    <div class="flex-grow">
+                        <h3 class="text-xl font-bold text-stone-800">Website 2 APK Builder (PC端)</h3>
+                        <p class="text-sm text-stone-500 mt-1">这是一款 Windows 软件。</p>
+                        <ul class="mt-4 space-y-2 text-stone-600 text-sm list-disc list-inside">
+                            <li>下载并运行软件。</li>
+                            <li>选择 "Local HTML Website"。</li>
+                            <li>上传包含 index.html 的文件夹。</li>
+                            <li>点击 "Build APK"。</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-stone-100 flex flex-col md:flex-row gap-6">
+                    <div class="flex-shrink-0 flex items-center justify-center w-16 h-16 bg-blue-100 text-blue-600 rounded-full text-2xl font-bold">B</div>
+                    <div class="flex-grow">
+                        <h3 class="text-xl font-bold text-stone-800">HBuilderX (云打包)</h3>
+                        <p class="text-sm text-stone-500 mt-1">国产免费 IDE，适合稍微懂一点点的用户。</p>
+                        <ul class="mt-4 space-y-2 text-stone-600 text-sm list-disc list-inside">
+                            <li>新建 5+App 项目。</li>
+                            <li>把 HTML 代码粘贴进去。</li>
+                            <li>菜单栏 -> 发行 -> 云打包。</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION: PROMPTING -->
+        <section id="view-prompting" class="hidden-content fade-in">
+            <div class="mb-8">
+                <h2 class="text-3xl font-bold text-stone-800 mb-2">复制这些指令</h2>
+                <p class="text-stone-600">要想一次成功，必须使用结构化的指令。</p>
+            </div>
+
+            <div class="bg-stone-800 rounded-xl overflow-hidden shadow-lg">
+                <div class="bg-stone-900 p-3 flex justify-between items-center">
+                    <span class="text-stone-400 text-xs uppercase tracking-wider">Gemini / ChatGPT Prompt</span>
+                    <button class="text-xs bg-stone-700 text-white px-2 py-1 rounded hover:bg-stone-600">Copy</button>
+                </div>
+                <div class="p-6 code-scroll overflow-x-auto">
+<pre class="text-green-400 font-mono text-sm leading-relaxed whitespace-pre-wrap">
+你是一个前端专家。请帮我生成一个**单页应用 (SPA)** 的 HTML 文件。
+
+**主题：** [在此处填写你的想法，如：番茄钟 / 记账本 / 背单词卡片]
+
+**功能要求：**
+1. [功能点1，如：可以点击开始倒计时]
+2. [功能点2，如：结束后播放提示音]
+3. [功能点3，如：数据保存在本地]
+
+**技术限制 (关键)：**
+- 只输出**一个** HTML 文件。
+- 使用 Tailwind CSS 美化，风格为 [现代/可爱/极简]。
+- 使用原生 JS 或 Vue (CDN)，不要使用此时无法访问的外部资源。
+- 确保包含所有 CSS 和 JS，不要留任何 "待补充" 的空位。
+</pre>
+                </div>
+            </div>
+            <p class="mt-4 text-sm text-stone-500 text-center">将这段话发给 AI，把中括号里的内容改成你自己的想法。</p>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-stone-200 mt-auto py-8">
+        <div class="max-w-6xl mx-auto px-4 text-center">
+            <p class="text-stone-500 mb-2">v2.0 包含 Web 发布教程</p>
+            <p class="text-xs text-stone-400">本页面由 AI 生成，可随意分享</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // --- State ---
+        const state = {
+            currentView: 'home',
+            processData: [
+                {
+                    title: "1. 构思与生成",
+                    content: "向 AI 发送指令（Prompt）。获取一整段 HTML 代码。点击代码框右上角的 Copy 按钮。<br><br><strong>新手提示：</strong>如果代码太长中断了，回复“继续”即可。",
+                    icon: "💭"
+                },
+                {
+                    title: "2. 本地保存",
+                    content: "在电脑桌面上新建文本文档，粘贴代码。保存，然后把文件名从 <code>新建文本文档.txt</code> 改为 <code>index.html</code>。<br><br><strong>注意：</strong>必须开启电脑的“显示文件扩展名”功能，否则你可能只是把它改成了 index.html.txt。",
+                    icon: "💾"
+                },
+                {
+                    title: "3. 浏览器运行",
+                    content: "双击 index.html，浏览器会直接打开它。这就是一个本地网页。<br><br>如果满意，就可以去【发布网页】或【打包安卓】了。",
+                    icon: "▶️"
+                }
+            ]
+        };
+
+        // --- Navigation ---
+        function navTo(viewId) {
+            // Update UI state
+            document.querySelectorAll('section').forEach(el => el.classList.add('hidden-content'));
+            const target = document.getElementById(`view-${viewId}`);
+            if(target) target.classList.remove('hidden-content');
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('active-nav');
+                // Retain specific colors for publishing btn if not active, but simpler to reset all
+                if(btn.id !== 'nav-publishing') btn.classList.add('text-stone-600');
+            });
+
+            const activeBtn = document.getElementById(`nav-${viewId}`);
+            if(activeBtn) {
+                activeBtn.classList.add('active-nav');
+                activeBtn.classList.remove('text-stone-600');
+            }
+            
+            // Mobile menu close
+            document.getElementById('mobile-menu').classList.add('hidden');
+            
+            // Auto scroll to top
+            window.scrollTo(0, 0);
+        }
+
+        // --- Process Logic ---
+        function updateProcess(stepIndex) {
+            const data = state.processData[stepIndex];
+            const container = document.getElementById('process-detail');
+            container.innerHTML = `
+                <div class="flex items-start gap-4 fade-in">
+                    <div class="text-4xl p-2 bg-stone-50 rounded-lg">${data.icon}</div>
+                    <div>
+                        <h3 class="text-xl font-bold text-stone-800 mb-4">${data.title}</h3>
+                        <p class="text-stone-600 leading-relaxed">${data.content}</p>
+                    </div>
+                </div>
+            `;
+            
+            // Highlight active card
+            document.querySelectorAll('.process-card').forEach((card, idx) => {
+                if (idx === stepIndex) {
+                    card.className = "process-card cursor-pointer bg-blue-50 border-2 border-blue-500 p-4 rounded-lg text-center shadow-md transition";
+                    card.querySelector('div').className = "font-bold text-blue-800";
+                } else {
+                    card.className = "process-card cursor-pointer bg-white border border-stone-200 p-4 rounded-lg text-center hover:bg-stone-50 transition";
+                    card.querySelector('div').className = "font-bold text-stone-700";
+                }
+            });
+        }
+
+        // --- Chart ---
+        function initCharts() {
+            const ctx1 = document.getElementById('efficiencyChart').getContext('2d');
+            new Chart(ctx1, {
+                type: 'bar',
+                data: {
+                    labels: ['构思', '生成代码', '本地测试', 'Netlify 发布'],
+                    datasets: [{
+                        label: '时间消耗 (分钟)',
+                        data: [10, 2, 5, 1],
+                        backgroundColor: ['#e5e7eb', '#93c5fd', '#60a5fa', '#2563eb'],
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: { y: { beginAtZero: true } }
+                }
+            });
+        }
+
+        // --- Init ---
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+                document.getElementById('mobile-menu').classList.toggle('hidden');
+            });
+            initCharts();
+            updateProcess(0);
+            navTo('home');
+        });
+    </script>
+</body>
+</html>
